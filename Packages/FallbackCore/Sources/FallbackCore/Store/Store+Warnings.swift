@@ -53,7 +53,11 @@ extension Store {
 
             // PRD 8.4 step 1: every destination label, plus names the user added.
             var known: [String: Int64] = [:]
-            for row in try Row.fetchAll(db, sql: "SELECT label, id FROM destinations") { known[row[0]] = row[1] }
+            // Not apps and services (Gmail, WhatsApp, Mail) or unlabelled windows: they aren't who a file is for.
+            for row in try Row.fetchAll(db, sql: """
+                SELECT label, id FROM destinations
+                WHERE key NOT LIKE 'app:%' AND key NOT LIKE 'window:%' AND key NOT IN ('gmail', 'outlook', 'whatsapp-web')
+                """) { known[row[0]] = row[1] }
             let extra = try String.fetchOne(db, sql: "SELECT value FROM settings WHERE key = 'known_organisations'") ?? ""
             for name in extra.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
                 known[name] = known[name] ?? 0

@@ -152,11 +152,15 @@ public struct Warning: Sendable, Equatable {
     public var tokenDestinationID: Int64?
     /// P-2: W4 for a company Fallback has never seen (not yet a destination in the ledger).
     public var unfamiliar: Bool
+    /// W4 when Fallback can't tell where the file is going: it names the company the file is for and
+    /// asks to check, without claiming the destination is wrong.
+    public var unidentified: Bool
 
     public init(rule: WarningRule, otherFile: FamilyFile? = nil, previousSend: PastSend? = nil,
-                token: String? = nil, tokenDestinationID: Int64? = nil, unfamiliar: Bool = false) {
+                token: String? = nil, tokenDestinationID: Int64? = nil, unfamiliar: Bool = false, unidentified: Bool = false) {
         self.rule = rule; self.otherFile = otherFile; self.previousSend = previousSend
         self.token = token; self.tokenDestinationID = tokenDestinationID; self.unfamiliar = unfamiliar
+        self.unidentified = unidentified
     }
 }
 
@@ -263,7 +267,7 @@ public enum WarningEngine {
     static func hiddenReason(_ warning: Warning, _ input: WarningInput) -> HiddenReason? {
         guard input.sensitivity.showsCard(warning.rule) else { return .sensitivity(input.sensitivity) }
         // P-2 trades some precision for catching first applications: Quiet keeps it to the Ledger.
-        if warning.unfamiliar, input.sensitivity == .quiet { return .sensitivity(.quiet) }
+        if warning.unfamiliar || warning.unidentified, input.sensitivity == .quiet { return .sensitivity(.quiet) }
         // The softer check is a card only if the other file changed in the last 7 days (PRD 8.3).
         if warning.rule == .softer {
             guard let edited = warning.otherFile?.editedAt, input.now.timeIntervalSince(edited) <= softerCardWindow else { return .softerWindow }
@@ -351,22 +355,46 @@ public enum WarningEngine {
     // MARK: W4 Name mismatch (PRD 8.4)
 
     static func nameMismatch(_ input: WarningInput) -> Warning? {
-        guard input.destinationIdentified else { return nil } // step 4: never guess
         let known = Dictionary(input.knownOrganisations.compactMap { name, id in organisationKey(name).map { ($0, (name, id)) } },
                                uniquingKeysWith: { first, _ in first })
         let here = input.destinationText.lowercased() + " " + input.destinationLabel.lowercased()
-        for word in nameWords(input.fileName) {
+        // Step 4 used to stop here when the destination was unknown. Now Fallback still names the company the file
+        // is for and asks to check, without saying the destination is the wrong one (the card words it that way).
+        let unidentified = !input.destinationIdentified
+        for (word, shown) in nameTokens(input.fileName) {
             guard let (name, id) = known[word], !here.contains(word) else { continue }
-            return Warning(rule: .w4, token: name, tokenDestinationID: id)
+            // A label like "humynlabs.ai" reads better as the file writes it ("HumynLabs").
+            return Warning(rule: .w4, token: name.contains(".") ? shown : name, tokenDestinationID: id, unidentified: unidentified)
         }
         // P-2 (PRD 16.4): a company Fallback hasn't seen yet, named where tailored documents put it
-        // (Resume_Zinier, Cover_Letter_Zamp), going somewhere that clearly isn't that company.
-        for (word, shown) in tailoredWords(input.fileName) {
-            guard known[word] == nil, !here.contains(word), !input.ownNames.contains(word),
-                  !input.notOrganisations.contains(word), !commonWords.contains(word), !Self.dictionary.contains(word) else { continue }
-            return Warning(rule: .w4, token: shown, unfamiliar: true)
+        // (Resume_Zinier, Cover_Letter_Zamp), going somewhere that isn't clearly that company.
+        for candidate in tailoredWords(input.fileName, ownNames: input.ownNames) {
+            let word = candidate.word
+            guard known[word] == nil, !here.contains(word), !input.ownNames.contains(word), !input.notOrganisations.contains(word),
+                  !commonWords.contains(word),
+                  // A dictionary word (Origin, Notion) only counts right after the user's own name: Anshuraj_Baruah_Origin_Resume.
+                  candidate.afterOwnName || !Self.dictionary.contains(word) else { continue }
+            return Warning(rule: .w4, token: candidate.shown, unfamiliar: true, unidentified: unidentified)
         }
         return nil
+    }
+
+    /// The file name's words, lowercased, with how each is written. A CamelCase word counts both whole and in
+    /// parts ("HumynLabs" → humynlabs, humyn, labs), so it matches a company stored as "humynlabs.ai".
+    static func nameTokens(_ fileName: String) -> [(word: String, shown: String)] {
+        let base = (fileName as NSString).deletingPathExtension
+        var found: [(String, String)] = []
+        func add(_ shown: String) {
+            let word = shown.lowercased()
+            guard word.count >= 3, !commonWords.contains(word), !found.contains(where: { $0.0 == word }) else { return }
+            found.append((word, shown))
+        }
+        for raw in base.split(whereSeparator: { !$0.isLetter }).map(String.init) {
+            add(raw)
+            let parts = raw.replacingOccurrences(of: "([a-z])([A-Z])", with: "$1 $2", options: .regularExpression).split(separator: " ")
+            if parts.count > 1 { parts.forEach { add(String($0)) } }
+        }
+        return found
     }
 
     /// Document words that tailored copies are named around.
@@ -375,15 +403,16 @@ public enum WarningEngine {
 
     /// Words right before or after a document word: "Zinier" in Anshuraj_Baruah_Zinier_Resume, "Zamp" in
     /// Cover_Letter_Zamp. CamelCase stays one word (TwinCafe), as a company name would. Lowercased, with how it's written.
-    static func tailoredWords(_ fileName: String) -> [(word: String, shown: String)] {
+    static func tailoredWords(_ fileName: String, ownNames: Set<String> = []) -> [(word: String, shown: String, afterOwnName: Bool)] {
         let base = (fileName as NSString).deletingPathExtension
         let tokens = base.split { !$0.isLetter }.map(String.init)
-        var found: [(String, String)] = []
+        var found: [(String, String, Bool)] = []
         for (index, token) in tokens.enumerated() where documentWords.contains(token.lowercased()) {
             for neighbour in [index - 1, index + 1] where tokens.indices.contains(neighbour) {
                 let shown = tokens[neighbour], word = shown.lowercased()
                 guard word.count >= 3, !documentWords.contains(word), !found.contains(where: { $0.0 == word }) else { continue }
-                found.append((word, shown))
+                let afterOwnName = neighbour > 0 && ownNames.contains(tokens[neighbour - 1].lowercased())
+                found.append((word, shown, afterOwnName))
             }
         }
         return found
@@ -394,14 +423,6 @@ public enum WarningEngine {
         guard let text = try? String(contentsOfFile: "/usr/share/dict/words", encoding: .utf8) else { return [] }
         return Set(text.split(separator: "\n").map { $0.lowercased() })
     }()
-
-    /// Step 2: words of the file name, CamelCase split, lowercased, without short or common words.
-    static func nameWords(_ fileName: String) -> [String] {
-        let base = (fileName as NSString).deletingPathExtension
-        let spaced = base.replacingOccurrences(of: "([a-z])([A-Z])", with: "$1 $2", options: .regularExpression)
-        return spaced.lowercased().split { !$0.isLetter }.map(String.init)
-            .filter { $0.count >= 3 && !commonWords.contains($0) }
-    }
 
     /// "Acme", "acme.co.in" and "#acme" all mean acme. Multi-word labels and generic ones don't count.
     static func organisationKey(_ label: String) -> String? {

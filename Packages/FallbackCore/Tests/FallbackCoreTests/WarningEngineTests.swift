@@ -204,13 +204,31 @@ struct WarningEngineTests {
         #expect(WarningEngine.evaluate(proposalAcme(to: acme, known: ["Globex": 7])).fired.isEmpty)
     }
 
-    @Test func w4_neverGuessesAnUnidentifiedDestination() {
-        #expect(WarningEngine.evaluate(proposalAcme(to: ("gmail", "Gmail", "mail.google.com"), identified: false)).fired.isEmpty)
+    /// Unknown destination: still names the company the file is for, but doesn't claim it's the wrong place.
+    @Test func w4_unidentifiedDestination_asksToCheck() {
+        let card = WarningEngine.evaluate(proposalAcme(to: ("gmail", "Gmail", "mail.google.com"), identified: false)).card
+        #expect(card?.rule == .w4 && card?.unidentified == true && card?.token == "Acme")
+    }
+
+    /// Live bug, 22 Nov 2026: Anshuraj_Baruah_HumynLabs_Resume.pdf went to lyzr.ai with no warning after an earlier
+    /// send to humynlabs.ai. The file's "HumynLabs" was split into humyn + labs and never matched "humynlabs".
+    @Test func w4_runTogetherNameMatchesAKnownDomain() {
+        let i = input("Anshuraj_Baruah_HumynLabs_Resume.pdf", members: [], to: ("domain:lyzr.ai", "lyzr.ai", "careers.lyzr.ai Associate Project Manager"),
+                      known: ["humynlabs.ai": 32, "lyzr.ai": 33])
+        let card = WarningEngine.evaluate(i).card
+        #expect(card?.rule == .w4 && card?.unfamiliar == false && card?.unidentified == false)
+        #expect(card?.token == "HumynLabs" && card?.tokenDestinationID == 32)
+    }
+
+    @Test func w4_runTogetherName_quietAtItsOwnSite() {
+        let i = input("Anshuraj_Baruah_HumynLabs_Resume.pdf", members: [], to: ("domain:humynlabs.ai", "humynlabs.ai", "humynlabs.ai Careers"),
+                      known: ["humynlabs.ai": 32])
+        #expect(!WarningEngine.evaluate(i).fired.contains { $0.rule == .w4 })
     }
 
     @Test func w4_ignoresShortAndCommonWords() {
-        #expect(WarningEngine.nameWords("Final_CV_for_Acme_Proposal.pdf") == ["acme"])
-        #expect(WarningEngine.nameWords("AcmeProposal.pdf") == ["acme"]) // CamelCase split
+        #expect(WarningEngine.nameTokens("Final_CV_for_Acme_Proposal.pdf").map(\.word) == ["acme"])
+        #expect(WarningEngine.nameTokens("AcmeProposal.pdf").map(\.word) == ["acmeproposal", "acme"]) // whole, then parts
     }
 
     @Test func w4_normalisesLabels() {
@@ -246,7 +264,6 @@ struct WarningEngineTests {
     }
 
     @Test(arguments: ["Anshuraj_Baruah_Resume.pdf",           // own name
-                      "Anshuraj_Baruah_Origin_Resume.pdf",    // a dictionary word
                       "Master_Resume.pdf",                    // a dictionary word
                       "Fallback_Teaser_Zamp.mp4",             // not next to a document word
                       "Resume_final.pdf"])                    // a common word
@@ -254,8 +271,23 @@ struct WarningEngineTests {
         #expect(!firstApplication(name).fired.contains { $0.rule == .w4 })
     }
 
-    @Test func p2_neverForAnUnidentifiedDestination() {
-        #expect(firstApplication("Cover_Letter_Zamp.pdf", to: ("gmail", "Gmail", "mail.google.com"), identified: false).fired.isEmpty)
+    @Test func p2_unidentifiedDestination_stillAsksToCheck() {
+        let card = firstApplication("Cover_Letter_Zamp.pdf", to: ("gmail", "Gmail", "mail.google.com"), identified: false).card
+        #expect(card?.rule == .w4 && card?.unfamiliar == true && card?.unidentified == true && card?.token == "Zamp")
+    }
+
+    @Test func p2_unknownPageWhoseTitleNamesTheCompany_staysQuiet() {
+        let page = ("window:com.google.chrome:zamp careers", "Unlabelled", "Zamp Careers - Google Chrome")
+        #expect(firstApplication("Cover_Letter_Zamp.pdf", to: page, identified: false).fired.isEmpty)
+    }
+
+    @Test func p2_dictionaryWordRightAfterYourName_counts() {
+        #expect(firstApplication("Anshuraj_Baruah_Origin_Resume.pdf").card?.token == "Origin")
+    }
+
+    @Test func unidentified_isLedgerOnlyInQuiet() {
+        let quiet = firstApplication("Cover_Letter_Zamp.pdf", to: ("gmail", "Gmail", "mail.google.com"), identified: false, sensitivity: .quiet)
+        #expect(quiet.fired.first?.rule == .w4 && quiet.card == nil)
     }
 
     @Test func p2_notACompanyNameIsRemembered() {
@@ -505,6 +537,24 @@ struct WarningStoreTests {
         let input = try #require(try store.warningInput(forSend: sendID))
         #expect(input.destinationIdentified)
         #expect(WarningEngine.evaluate(input).fired.first?.rule == .w4)
+    }
+
+    /// Apps and services aren't who a file is for: WhatsApp_Image.jpg sent to a careers page isn't "for WhatsApp".
+    @Test func appAndServiceNamesAreNotCompanies() throws {
+        let store = try Store.inMemory()
+        _ = try store.record(NewSend(path: "/t/a.png", fileName: "a.png", appBundleID: "net.whatsapp.WhatsApp", appName: "WhatsApp",
+                                     url: nil, pageTitle: "WhatsApp", method: .axPanel),
+                             destination: Destination(key: "app:net.whatsapp.WhatsApp", label: "WhatsApp", source: .fallback), facts: nil)
+        _ = try store.record(NewSend(path: "/t/b.pdf", fileName: "b.pdf", appBundleID: "com.google.Chrome", appName: "Chrome",
+                                     url: "https://mail.google.com/", pageTitle: "Gmail", method: .axPanel),
+                             destination: Destination(key: "gmail", label: "Gmail", source: .rule), facts: nil)
+        let sendID = try store.record(NewSend(path: "/t/WhatsApp_Image_Gmail_Export.png", fileName: "WhatsApp_Image_Gmail_Export.png",
+                                              appBundleID: "com.google.Chrome", appName: "Chrome", url: "https://careers.lyzr.ai/jobs/1",
+                                              pageTitle: "Apply", method: .axPanel),
+                                      destination: Destination(key: "domain:lyzr.ai", label: "lyzr.ai", source: .fallback), facts: nil)
+        let input = try #require(try store.warningInput(forSend: sendID))
+        #expect(input.knownOrganisations["WhatsApp"] == nil && input.knownOrganisations["Gmail"] == nil)
+        #expect(!WarningEngine.evaluate(input).fired.contains { $0.rule == .w4 })
     }
 
     @Test func mailIsNotAnIdentifiedRecipient() throws {

@@ -47,7 +47,7 @@ Start Fallback with `cd ~/fallback && make run`.
 ## 5. W5 Out-of-date export
 
 1. Click **no company** (or use Gmail). Pick `Proposal_Acme.pdf`.
-   On the test page, "no company" is still named after the page title, so W4 also fires (under "more", or as the card if W4 hasn't shown for this document in the last 10 minutes). Gmail doesn't do this.
+   With Gmail, Fallback may also say the file mentions Acme and to check it's for Acme (it can't tell who a Gmail draft is for unless the To field is read). On the test page, "no company" is still named after the page title, so W4 also fires (under "more", or as the card if W4 hasn't shown for this document in the last 10 minutes). Gmail doesn't do this.
 2. **Expect** the card **Out-of-date export**: "Proposal_Acme.docx was edited after this PDF was made." The strip: PDF made 14 Nov → DOCX edited 18 Nov.
 3. **Reveal source document** opens Finder at the DOCX.
 

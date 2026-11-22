@@ -401,7 +401,9 @@ A file whose pairwise links call it a sibling variant is a variant in the family
 1. **Known organisations** = every destination label in the ledger (Razorpay, Acme), plus any names the user adds in Settings.
 2. Split the file name into words (also splitting CamelCase like AcmeProposal). Ignore words under 3 letters and common words (resume, cv, final, draft, proposal, invoice, deck, the, for).
 3. If a word matches a known organisation, and that organisation is **not** part of the current destination (its label, domain or page title), W4 fires.
-4. If the destination couldn't be identified (Low confidence), W4 doesn't fire. It never guesses.
+4. If the destination couldn't be identified (Gmail without a readable recipient, a chat app, an unrecognised page, Low confidence), W4 still fires, but never claims the destination is wrong: "This file mentions {token}. Fallback can't tell where it's going, so check it's for {token}." It stays quiet if the page title names that company. Ledger only in Quiet. *(Changed 22 Nov 2026. It used to stay silent, which missed exactly the wrong-file case Fallback exists for.)*
+   - **Run-together names** count whole and in parts: HumynLabs matches a company stored as humynlabs.ai. *(Bug fixed 22 Nov 2026: Anshuraj\_Baruah\_HumynLabs\_Resume.pdf to lyzr.ai showed nothing.)*
+   - **Apps and services** (Gmail, Outlook, WhatsApp Web, Mail, Slack as an app, unlabelled windows) are never known organisations.
 
 5. **Email (P-1, shipped 20 Nov 2026):** in Mail, Outlook, or Gmail/Outlook on the web, the To recipients' company domain is the destination (careers@palmonas.com → Palmonas), so W4 works for email. Personal addresses and mixed companies stay unidentified.
 6. **A company not yet in the ledger (P-2, shipped 20 Nov 2026):** W4 also fires when a word right next to a document word in the file name (Resume\_**Zinier**, Cover\_Letter\_**Zamp**) isn't the destination, even though Fallback has never seen that company. That word must not be:
@@ -409,7 +411,7 @@ A file whose pairwise links call it a sibling variant is a variant in the family
    - a dictionary word (macOS's built-in list, offline);
    - a common word, or one the user marked "Not a company name".
 
-   The destination must be identified (step 4). Card in Strict and Balanced, Ledger only in Quiet. See 16.4 for details and the false-alarm cases.
+   With an unknown destination it asks to check instead (step 4). Card in Strict and Balanced, Ledger only in Quiet. See 16.4 for details and the false-alarm cases.
 
 ## 9. How it works on macOS: architecture and detection
 
@@ -939,7 +941,7 @@ Written up after a real test on 19 Nov 2026: Anshuraj_Baruah_Cover_Letter_Zamp.p
 **Status (20 Nov 2026): shipped, differently from the proposal below.** It ships as **W4 itself** ("Check the recipient", warning tone), at the owner's request, not as a separate information card. As built:
 - **Which words:** a word immediately before or after a document word (resume, cv, cover, letter, proposal, deck, pitch, application, portfolio, sow, quote, quotation). CamelCase stays one word (TwinCafe). The "differing word of a tailored variant" condition isn't used.
 - **Your own name:** taken from the macOS account name, not learned from files.
-- **Dictionary words** (macOS's built-in word list) never count. So "Origin" or "Master" never warn, and neither does "Acme" until it's in the ledger.
+- **Dictionary words** (macOS's built-in word list) don't count, unless the word comes right after the user's own name (Anshuraj\_Baruah\_**Origin**\_Resume). So Master\_Resume never warns. Acme doesn't warn until it's in the ledger.
 - **Buttons:** Show in Finder (the picked file) · Send anyway · "Not a company name", which stores the word so it never counts again. *Shortcut: there's no screen to undo "Not a company name" yet; add one to Settings › Warnings › Muted if it's needed.*
 - **Sensitivity:** card in Strict and Balanced, Ledger only in Quiet. Known companies still show a card in Quiet, as before.
 - **Wins over the softer check:** a file tailored for one company going to another now shows this card first. Resume\_Razorpay to Northwind: "Check the recipient: Razorpay", with the softer check under "more".

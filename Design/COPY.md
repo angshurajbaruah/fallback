@@ -19,6 +19,8 @@ Every card has the header "Fallback · now" plus a close button. The mute line i
 
 The destination-unknown card has a focused text field labelled "Label this send" with the placeholder "e.g. Acme finance".
 
+When Fallback can't tell where a W4 file is going (Gmail with an unreadable To field, a chat app, an unrecognised page), the body is: This file mentions **{token}**. Fallback can't tell where it's going, so check it's for **{token}**.
+
 W4 for a company Fallback hasn't seen yet (PRD 16.4 P-2) uses the same title and body, with the primary **Show in Finder** (reveals the picked file) and the mute link **Not a company name**.
 
 When more than one rule fires (FR-24), the mute row shows "{n} more check(s) ›" on the right.

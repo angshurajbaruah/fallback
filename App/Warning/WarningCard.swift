@@ -60,7 +60,10 @@ struct WarningCardContent: Equatable {
             tone = .warning
             title = "Check the recipient"
             let token = warning.token ?? ""
-            body = [("This file mentions ", false), (token, true), (", but you're sending it to ", false), (destination, true), (".", false)]
+            body = warning.unidentified
+                // Fallback can't tell where it's going: name the company the file is for, don't claim it's wrong.
+                ? [("This file mentions ", false), (token, true), (". Fallback can't tell where it's going, so check it's for ", false), (token, true), (".", false)]
+                : [("This file mentions ", false), (token, true), (", but you're sending it to ", false), (destination, true), (".", false)]
             mismatch = (file, token, "\(destination) · \(appName)")
             if warning.unfamiliar { // P-2: a company Fallback hasn't seen yet
                 primary = "Show in Finder"; secondary = "Send anyway"; mute = "Not a company name"
