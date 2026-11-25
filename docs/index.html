@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fallback · Never send the wrong file again</title>
+<meta name="description" content="A quiet little Mac app that catches the wrong file before it leaves. Free, open source, and everything stays on your Mac.">
+<meta name="theme-color" content="#f7f5f6">
+<meta property="og:title" content="Fallback · Never send the wrong file again">
+<meta property="og:description" content="A quiet little Mac app that catches the wrong file before it leaves.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* set the theme before first paint, so navigation never flashes white */
+(function(){try{var t=localStorage.getItem('fb-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="speculationrules">
+{"prerender":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"https://github.com/*"}}]},"eagerness":"moderate"}]}
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="prog"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 24 24">
+<defs>
+<mask id="lmA" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><rect x="-1" y="7.8" width="20.6" height="8.8" rx="4.4" fill="#000"/><rect x="3.2" y=".2" width="9.8" height="24.1" rx="4.9" fill="#000"/></mask>
+<mask id="lmB" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><rect x="3.2" y=".2" width="9.8" height="24.1" rx="4.9" fill="#000"/></mask>
+</defs>
+<g mask="url(#lmA)"><rect x="5" y="2" width="15" height="5.6" rx="2.8" fill="#92dce5"/></g>
+<g mask="url(#lmB)"><rect x=".8" y="9.6" width="17" height="5.2" rx="2.6" fill="#7c7c7c"/></g>
+<rect x="5" y="2" width="6.2" height="20.5" rx="3.1" fill="currentColor"/>
+</symbol></svg>
+
+<div class="hero">
+  <div class="bloom"></div>
+  <div class="bloom2"></div>
+
+  <!-- floating files live in the gutters either side of the text column, pinned to the
+       column's inner edge, so they can never cross into the copy -->
+  <div class="fcol l">
+  <div class="fobj" data-depth="2.6" style="right:14px;top:148px">
+    <div class="ob" style="width:92px;height:120px;rotate:-8deg">
+      <span class="ln d" style="left:11px;right:26px;top:14px;height:4px"></span>
+      <span class="ln" style="left:10px;right:10px;top:39px"></span>
+      <span class="ln" style="left:10px;right:10px;top:47px"></span>
+      <span class="ln" style="left:10px;right:36px;top:55px"></span>
+      <span class="ln" style="left:10px;right:10px;top:63px"></span>
+      <span class="ext">PDF</span>
+    </div>
+  </div>
+  <div class="fobj" data-depth="1.3" style="right:14px;top:342px">
+    <div class="ob" style="width:130px;height:86px;rotate:6deg;animation-delay:-6s">
+      <span style="position:absolute;left:14px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center">
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="var(--page)"></path></svg>
+      </span>
+      <div style="position:absolute;left:54px;right:14px;top:14px;height:34px;display:flex;align-items:flex-end;gap:3px">
+        <span style="width:3px;height:10px;border-radius:2px;background:var(--teal)"></span>
+        <span style="width:3px;height:18px;border-radius:2px;background:var(--teal)"></span>
+        <span style="width:3px;height:26px;border-radius:2px;background:var(--teal)"></span>
+        <span style="width:3px;height:16px;border-radius:2px;background:var(--teal)"></span>
+        <span style="width:3px;height:30px;border-radius:2px;background:var(--teal)"></span>
+        <span style="width:3px;height:22px;border-radius:2px;background:var(--oblnd)"></span>
+        <span style="width:3px;height:12px;border-radius:2px;background:var(--oblnd)"></span>
+        <span style="width:3px;height:24px;border-radius:2px;background:var(--oblnd)"></span>
+        <span style="width:3px;height:34px;border-radius:2px;background:var(--oblnd)"></span>
+        <span style="width:3px;height:20px;border-radius:2px;background:var(--oblnd)"></span>
+      </div>
+      <span class="ext f">MP3</span>
+    </div>
+  </div>
+  <div class="fobj" data-depth="3.1" style="right:30px;top:478px">
+    <div class="ob" style="width:104px;height:84px;padding:8px;rotate:-4deg;animation-delay:-11s">
+      <div style="position:relative;height:100%;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#e3f3f5,#f4f1f2)">
+        <span style="position:absolute;right:18%;top:16%;width:16%;aspect-ratio:1;border-radius:50%;background:#92dce5"></span>
+        <span style="position:absolute;left:-10%;bottom:-30%;width:75%;height:80%;border-radius:50%;background:#d4cdd1"></span>
+        <span style="position:absolute;right:-15%;bottom:-40%;width:80%;height:85%;border-radius:50%;background:#c2bbbf"></span>
+      </div>
+      <span class="ext" style="left:16px;bottom:16px">JPEG</span>
+    </div>
+  </div>
+  </div>
+  <div class="fcol r">
+  <div class="fobj" data-depth="2.4" style="left:20px;top:142px">
+    <div class="ob" style="width:88px;height:114px;rotate:7deg;animation-delay:-3s">
+      <div style="position:absolute;left:12px;right:12px;top:14px;display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-auto-rows:9px;gap:3px">
+        <span style="background:#d6eef1;border-radius:2px"></span><span style="background:#d6eef1;border-radius:2px"></span><span style="background:#d6eef1;border-radius:2px"></span>
+        <span style="background:var(--obln);border-radius:2px"></span><span style="background:var(--obB);border-radius:2px"></span><span style="background:var(--obln);border-radius:2px"></span>
+        <span style="background:var(--obB);border-radius:2px"></span><span style="background:var(--obln);border-radius:2px"></span><span style="background:var(--obB);border-radius:2px"></span>
+        <span style="background:var(--obln);border-radius:2px"></span><span style="background:var(--obB);border-radius:2px"></span><span style="background:var(--obln);border-radius:2px"></span>
+        <span style="background:var(--obB);border-radius:2px"></span><span style="background:var(--obln);border-radius:2px"></span><span style="background:var(--obB);border-radius:2px"></span>
+      </div>
+      <span class="ext">XLSX</span>
+    </div>
+  </div>
+  <div class="fobj" data-depth="1.1" style="left:16px;top:338px">
+    <div class="ob" style="width:136px;height:92px;rotate:-5deg;animation-delay:-9s">
+      <span class="ln d" style="left:16px;width:46%;top:18px;height:7px"></span>
+      <div style="position:absolute;right:18px;bottom:34px;display:flex;align-items:flex-end;gap:5px">
+        <span style="width:12px;height:18px;border-radius:3px;background:var(--obln)"></span>
+        <span style="width:12px;height:30px;border-radius:3px;background:var(--oblnd)"></span>
+        <span style="width:12px;height:42px;border-radius:3px;background:#92dce5"></span>
+      </div>
+      <span class="ln" style="left:16px;width:36%;top:36px"></span>
+      <span class="ln" style="left:16px;width:30%;top:46px"></span>
+      <span class="ext f">KEY</span>
+    </div>
+  </div>
+  <div class="fobj" data-depth="3" style="left:34px;top:474px">
+    <div class="ob" style="width:84px;height:110px;rotate:6deg;animation-delay:-14s">
+      <span class="ln d" style="left:10px;right:35px;top:13px;height:5px"></span>
+      <span class="ln" style="left:9px;right:9px;top:25px"></span>
+      <span class="ln" style="left:9px;right:9px;top:32px"></span>
+      <span class="ln" style="left:9px;right:35px;top:39px"></span>
+      <span class="ln" style="left:9px;right:9px;top:46px"></span>
+      <span class="ln" style="left:9px;right:9px;top:53px"></span>
+      <span class="ext">DOCX</span>
+    </div>
+  </div>
+  </div>
+
+  <header class="hdr">
+    <div class="wrap bar">
+      <a class="brand" href="index.html" aria-label="Fallback home">
+        <svg width="24" height="24" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="wm" style="font-size:16px">fallback</span>
+      </a>
+      <nav>
+        <a class="navl hide-s" href="how-it-works.html">How it works</a>
+        <a class="navl hide-s" href="build.html">Build it</a>
+        <a class="navl hide-s" href="privacy.html">Privacy</a>
+        <a class="navl hide-s" href="faq.html">FAQ</a>
+        <button class="tsw" aria-label="Switch between light and dark">
+          <svg class="i su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+          <svg class="i mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+        </button>
+        <a class="btn p sm" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding:96px 24px 110px" data-go>
+    <span class="pill d1"><b></b>Free · Open source · For Mac</span>
+    <h1 class="hl" style="margin-top:26px">
+      <span class="ln1"><i>Never send the</i></span>
+      <span class="ln1"><i>wrong file again.</i></span>
+    </h1>
+    <p class="sub d2" style="font-size:18.5px;max-width:520px">A quiet little Mac app that catches the wrong file before it leaves.</p>
+    <div class="d3" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:34px">
+      <a class="btn p" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>Get it on GitHub
+        <svg class="i up" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6h9v9M18 6L7.5 16.5"/></svg></a>
+      <a class="btn s2" href="how-it-works.html#film">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none;width:14px;height:14px"><path d="M7 4.5v15l12-7.5z"/></svg>Watch the film</a>
+    </div>
+    <div class="lbl d3" style="margin-top:16px">No account. Nothing leaves your Mac.</div>
+  </div>
+</div>
+
+<main id="main">
+<section style="padding:0 0 40px">
+  <div class="wrap">
+    <div class="card rv" style="margin-top:-44px;position:relative;z-index:4">
+      <div class="chd">
+        <div>
+          <h3>It speaks up before you hit send.</h3>
+          <p>One rule of six, running live.</p>
+        </div>
+        <button class="pz" aria-label="Pause animation">
+          <svg class="i ps" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none;width:13px;height:13px"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="i pl" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none;width:13px;height:13px"><path d="M7 4.5v15l12-7.5z"/></svg>
+        </button>
+      </div>
+      <div class="demo">
+        <div class="dl">
+          <div class="lbl">careers.northwind.example</div>
+          <div style="font:600 22px Inter,sans-serif;letter-spacing:-.02em;margin-top:10px">Product Manager, Payments</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px">
+            <div><div class="lbl">Full name</div><div class="fld">Arjun Mehta</div></div>
+            <div><div class="lbl">Email</div><div class="fld">arjun@example.com</div></div>
+          </div>
+          <div class="lbl" style="margin-top:20px">Resume</div>
+          <div style="margin-top:6px;height:74px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--surface);display:flex;align-items:center;padding:0 14px">
+            <div class="aFile" style="display:flex;align-items:center;gap:12px;width:100%">
+              <span class="ft"></span>
+              <div style="position:relative;flex:1;height:40px">
+                <div class="aOld" style="position:absolute;inset:0">
+                  <div style="font-size:15px;font-weight:500">Resume_Arjun_v3.pdf</div>
+                  <div class="lbl" style="font-size:12.5px">176 KB · attached just now</div>
+                </div>
+                <div class="aNew" style="position:absolute;inset:0">
+                  <div style="font-size:15px;font-weight:500">Resume_Arjun_v5.pdf</div>
+                  <div style="font-size:12.5px;color:var(--teal);display:flex;align-items:center;gap:4px">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M5.5 12.5l4 4 9-9"/></svg>Swapped to the newest version</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:22px;width:170px;height:42px;border-radius:10px;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;font-size:15px;font-weight:500">Submit application</div>
+        </div>
+        <div class="dr">
+          <div style="height:28px;border-radius:8px;background:var(--glass);box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px;font-size:12.5px;color:var(--ink2)">
+            <span style="width:26px;height:20px;border-radius:5px;background:var(--btn2);display:grid;place-items:center">
+              <svg width="13" height="13" aria-hidden="true"><use href="#logo"/></svg></span>
+            <span>Mon 9:41</span>
+          </div>
+          <div class="aCard pane" style="margin-top:22px;padding:18px 20px 20px;position:relative;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3)">
+              <svg width="14" height="14" aria-hidden="true"><use href="#logo"/></svg>
+              <b style="color:var(--ink);font-weight:600">Fallback</b> · now</div>
+            <div style="display:flex;gap:14px;margin-top:14px">
+              <span style="width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:rgba(214,73,51,.12);color:var(--tangt)">
+                <svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg></span>
+              <div>
+                <div style="font-size:16px;font-weight:600">Older version</div>
+                <div style="font-size:14px;color:var(--ink2);margin-top:3px">Resume_Arjun_v3.pdf is older than <b style="color:var(--ink);font-weight:600">v5</b>, which you edited yesterday.</div>
+                <div class="vrow">
+                  <div class="vchip" style="box-shadow:inset 0 0 0 1.5px rgba(214,73,51,.6)">
+                    <span class="ft" style="width:18px;height:23px"></span>
+                    <div class="vmeta">v3<div class="vsub">picking now</div></div>
+                  </div>
+                  <span style="color:var(--ink3)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span>
+                  <div class="vchip aGlow" style="background:var(--chipbg)">
+                    <span class="ft" style="width:18px;height:23px"></span>
+                    <div class="vmeta">v5<div class="vsub" style="color:var(--ink2)">edited yesterday</div></div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:16px">
+                  <span class="btn p aPress" style="height:32px;padding:0 12px;font-size:13px;border-radius:8px">Show newer file</span>
+                  <span class="btn s2" style="height:32px;padding:0 12px;font-size:13px;border-radius:8px">Send anyway</span>
+                </div>
+              </div>
+            </div>
+            <span class="aTimer" style="position:absolute;left:0;bottom:0;height:2px;background:var(--line2)"></span>
+          </div>
+          <div class="lbl" style="margin-top:18px;text-align:center">Slides in at the top right. Never takes focus. Never blocks.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:32px 0 0">
+  <div class="wrap">
+    <div class="grid" data-rv style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:22px 24px">
+        <span class="ic2"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg></span>
+        <span style="font-size:16.5px;font-weight:500">Catches the wrong version.</span></div>
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:22px 24px">
+        <span class="ic2"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></svg></span>
+        <span style="font-size:16.5px;font-weight:500">Remembers what you sent.</span></div>
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:22px 24px">
+        <span class="ic2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+        <span style="font-size:16.5px;font-weight:500">Stays on your Mac.</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:96px 0 104px">
+  <div class="wrap" style="text-align:center">
+    <div class="ey rv">Build it yourself</div>
+    <div class="sh rv" style="margin-left:auto;margin-right:auto">Yours in about 15 minutes.<br><span class="d">No coding.</span></div>
+    <div class="grid" data-rv style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));text-align:left;margin-top:40px">
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:20px 22px"><span class="stepn">1</span><span style="font-size:16.5px;font-weight:500">Get Xcode</span></div>
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:20px 22px"><span class="stepn">2</span><span style="font-size:16.5px;font-weight:500">Install Homebrew</span></div>
+      <div class="mini rv" style="display:flex;align-items:center;gap:14px;padding:20px 22px"><span class="stepn">3</span><span style="font-size:16.5px;font-weight:500">Download and double-click</span></div>
+    </div>
+    <div class="rv" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+      <a class="btn p" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>Get it on GitHub
+        <svg class="i up" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6h9v9M18 6L7.5 16.5"/></svg></a>
+      <a class="btn s2" href="build.html">See the steps<svg class="i arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="padding:64px 24px 36px">
+    <div class="cols">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>
+          <span class="wm" style="font-size:20px">fallback</span></div>
+        <div class="sora" style="font-size:26px;letter-spacing:-.04em;margin-top:20px;line-height:1.15">Never send the wrong file again.</div>
+        <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn p" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>Get it on GitHub
+            <svg class="i up" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6h9v9M18 6L7.5 16.5"/></svg></a>
+          <a class="btn s2" href="how-it-works.html#film">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none;width:14px;height:14px"><path d="M7 4.5v15l12-7.5z"/></svg>Watch the film</a>
+        </div>
+      </div>
+      <div class="col">
+        <div class="ttl">Product</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <a href="how-it-works.html">How it works</a><a href="build.html">Build it</a><a href="privacy.html">Privacy</a><a href="faq.html">FAQ</a></div>
+      </div>
+      <div class="col">
+        <div class="ttl">Project</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <a href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/angshurajbaruah/fallback/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a>
+          <a href="https://github.com/angshurajbaruah/fallback/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+          <a href="https://github.com/angshurajbaruah/fallback/issues" target="_blank" rel="noopener">Report an issue</a></div>
+      </div>
+    </div>
+    <div class="fin">
+      <span>Free and open source. For Mac, macOS 14 or later.</span>
+      <span>Everything stays on your Mac.</span>
+      <a class="lk" href="#" style="margin-left:auto">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

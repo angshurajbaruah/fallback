@@ -2,6 +2,8 @@
 
 **Never send the wrong file again, and always know what you sent.**
 
+**Website:** https://angshurajbaruah.github.io/fallback
+
 Fallback is a small, free, open-source app for the Mac menu bar. It notices every file you attach or upload, keeps a private record of what went where, and taps you on the shoulder before the wrong version goes out.
 
 ## The problem

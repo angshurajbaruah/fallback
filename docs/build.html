@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build it yourself · Fallback</title>
+<meta name="description" content="Three steps, about 15 minutes, no coding. Build Fallback on your own Mac with a free Apple ID.">
+<meta name="theme-color" content="#f7f5f6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* set the theme before first paint, so navigation never flashes white */
+(function(){try{var t=localStorage.getItem('fb-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="speculationrules">
+{"prerender":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"https://github.com/*"}}]},"eagerness":"moderate"}]}
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="prog"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 24 24">
+<defs>
+<mask id="lmA" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><rect x="-1" y="7.8" width="20.6" height="8.8" rx="4.4" fill="#000"/><rect x="3.2" y=".2" width="9.8" height="24.1" rx="4.9" fill="#000"/></mask>
+<mask id="lmB" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><rect x="3.2" y=".2" width="9.8" height="24.1" rx="4.9" fill="#000"/></mask>
+</defs>
+<g mask="url(#lmA)"><rect x="5" y="2" width="15" height="5.6" rx="2.8" fill="#92dce5"/></g>
+<g mask="url(#lmB)"><rect x=".8" y="9.6" width="17" height="5.2" rx="2.6" fill="#7c7c7c"/></g>
+<rect x="5" y="2" width="6.2" height="20.5" rx="3.1" fill="currentColor"/>
+</symbol></svg>
+
+<div class="hero sm">
+  <div class="bloom"></div>
+  <div class="bloom2"></div>
+  <header class="hdr">
+    <div class="wrap bar">
+      <a class="brand" href="index.html" aria-label="Fallback home">
+        <svg width="24" height="24" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="wm" style="font-size:16px">fallback</span></a>
+      <nav>
+        <a class="navl hide-s" href="how-it-works.html">How it works</a>
+        <a class="navl hide-s on" href="build.html" aria-current="page">Build it</a>
+        <a class="navl hide-s" href="privacy.html">Privacy</a>
+        <a class="navl hide-s" href="faq.html">FAQ</a>
+        <button class="tsw" aria-label="Switch between light and dark">
+          <svg class="i su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+          <svg class="i mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+        </button>
+        <a class="btn p sm" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap" style="padding:72px 24px 80px" data-go>
+    <div class="ey d1">Build it yourself</div>
+    <h1 class="hl s2" style="margin-top:14px">
+      <span class="ln1"><i>Three steps.</i></span>
+      <span class="ln1"><i class="d">About 15 minutes.</i></span>
+    </h1>
+    <p class="sub d2" style="font-size:18px">No coding. Mostly waiting for downloads.</p>
+    <div class="d3" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:30px">
+      <a class="btn p" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>Get it on GitHub
+        <svg class="i up" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6h9v9M18 6L7.5 16.5"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<section style="padding:56px 0 96px">
+  <div class="wrap">
+
+    <div class="grid" data-rv style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="need rv"><span class="ic2"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></span>A Mac on macOS 14 or later</div>
+      <div class="need rv"><span class="ic2"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>A free Apple ID</div>
+      <div class="need rv"><span class="ic2"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>About 15 minutes</div>
+    </div>
+
+    <div class="rail" style="margin-top:16px">
+
+      <div class="card split rv" style="padding:36px 40px;margin-bottom:16px">
+        <div>
+          <div style="display:flex;align-items:center;gap:14px"><span class="stepn">1</span>
+            <div class="sora" style="font-size:25px;letter-spacing:-.035em">Get Xcode and sign in</div></div>
+          <ul style="margin:14px 0 0;padding-left:20px;color:var(--ink2);font-size:16px">
+            <li style="margin-top:10px">Install <b style="color:var(--ink)">Xcode</b> free from the Mac App Store and open it once.</li>
+            <li style="margin-top:10px">In <b style="color:var(--ink)">Xcode › Settings › Accounts</b>, sign in with your Apple ID.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="pane" style="padding:20px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,#1f6feb,#0a3d91);color:#fff">
+                <svg class="i" style="width:26px;height:26px;stroke-width:1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L12 5l7 14M9 15h6"/></svg></span>
+              <div><div style="font-weight:600">Xcode</div><div class="lbl">Developer Tools</div></div>
+              <span class="btn sm" style="margin-left:auto;border-radius:15px;background:rgba(47,124,246,.12);color:#2f7cf6;font-weight:600">Get</span>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+              <div class="lbl">Xcode › Settings › Accounts</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chipbg)">
+                <span style="width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--page);display:grid;place-items:center;font:600 12px Inter">A</span>
+                <div style="font-size:14px"><b style="font-weight:600">Your Apple ID</b> <span style="color:var(--teal)">· Personal Team</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card split rv" style="padding:36px 40px;margin-bottom:16px">
+        <div>
+          <div style="display:flex;align-items:center;gap:14px"><span class="stepn">2</span>
+            <div class="sora" style="font-size:25px;letter-spacing:-.035em">Install Homebrew</div></div>
+          <p style="margin:14px 0 0;color:var(--ink2);font-size:16px">Paste this into <b style="color:var(--ink)">Terminal</b> and press Return. It's the line from <a class="lk" href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>.</p>
+          <div class="cmd" style="margin-top:10px">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+            <button aria-label="Copy command" data-copy='/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'>
+              <svg class="i cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+              <svg class="i tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9"/></svg>
+            </button>
+          </div>
+          <div class="lbl" style="margin-top:8px">It asks for your Mac password. Nothing appears as you type, and that's normal.</div>
+        </div>
+        <div>
+          <div class="term">
+            <div class="tb"><i></i><i></i><i></i><span class="dim" style="margin:0 auto;font-size:12px;padding-right:40px">Terminal</span></div>
+            <div class="bd">
+              <div class="tl"><span class="ok">~ %</span> /bin/bash -c "$(curl -fsSL …/install.sh)"</div>
+              <div class="tl"><span class="dim">Password: ••••••••</span></div>
+              <div class="tl"><span class="dim">==&gt; Downloading…</span></div>
+              <div class="tl"><span class="ok">==&gt;</span> Installation successful!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card split rv" style="padding:36px 40px">
+        <div>
+          <div style="display:flex;align-items:center;gap:14px"><span class="stepn">3</span>
+            <div class="sora" style="font-size:25px;letter-spacing:-.035em">Download and build</div></div>
+          <ul style="margin:14px 0 0;padding-left:20px;color:var(--ink2);font-size:16px">
+            <li style="margin-top:10px">On <a class="lk" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">GitHub</a>, click <b style="color:var(--ink)">Code › Download ZIP</b>.</li>
+            <li style="margin-top:10px">Double-click <b style="color:var(--ink)">Build Fallback.command</b>. It does the rest.</li>
+          </ul>
+          <div class="note" style="margin-top:18px">
+            <svg class="i" style="flex:none;color:var(--teal)" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.2"/></svg>
+            <div style="font-size:14.5px">The first time, macOS may say it can't verify the file. Click <b>Done</b>, open <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</div>
+          </div>
+        </div>
+        <div>
+          <div class="term">
+            <div class="tb"><i></i><i></i><i></i></div>
+            <div class="bd">
+              <div class="tl"><span class="dim">~/Downloads/fallback</span> ./Build Fallback.command</div>
+              <div class="tl"><span class="ok">✓</span> Xcode found, licence accepted</div>
+              <div class="tl"><span class="ok">✓</span> Homebrew found, xcodegen installed</div>
+              <div class="tl"><span class="ok">✓</span> Signed with your Apple ID</div>
+              <div class="tl"><span class="ok">✓</span> Installed to /Applications <span class="cart"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card rv" style="margin-top:40px;padding:36px 40px;text-align:center">
+      <div class="sora" style="font-size:24px;letter-spacing:-.035em">Why not just a download?</div>
+      <p style="color:var(--ink2);font-size:16px;max-width:620px;margin:12px auto 0">
+        Handing out a Mac app needs a paid Apple Developer account so Apple can notarise it. Without that, macOS blocks the download, and every update looks like a brand new app, so the permission gets wiped each time. Building it yourself signs it with your own free Apple ID, so your Mac trusts it and remembers between updates.</p>
+      <div style="margin-top:20px"><a class="btn s2" href="faq.html">More questions<svg class="i arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="padding:64px 24px 36px">
+    <div class="cols">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>
+          <span class="wm" style="font-size:20px">fallback</span></div>
+        <div class="sora" style="font-size:26px;letter-spacing:-.04em;margin-top:20px;line-height:1.15">Never send the wrong file again.</div>
+        <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn p" href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>Get it on GitHub
+            <svg class="i up" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6h9v9M18 6L7.5 16.5"/></svg></a>
+          <a class="btn s2" href="how-it-works.html#film">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none;width:14px;height:14px"><path d="M7 4.5v15l12-7.5z"/></svg>Watch the film</a>
+        </div>
+      </div>
+      <div class="col"><div class="ttl">Product</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <a href="how-it-works.html">How it works</a><a href="build.html">Build it</a><a href="privacy.html">Privacy</a><a href="faq.html">FAQ</a></div></div>
+      <div class="col"><div class="ttl">Project</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <a href="https://github.com/angshurajbaruah/fallback" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/angshurajbaruah/fallback/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a>
+          <a href="https://github.com/angshurajbaruah/fallback/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+          <a href="https://github.com/angshurajbaruah/fallback/issues" target="_blank" rel="noopener">Report an issue</a></div></div>
+    </div>
+    <div class="fin">
+      <span>Free and open source. For Mac, macOS 14 or later.</span>
+      <span>Everything stays on your Mac.</span>
+      <a class="lk" href="#" style="margin-left:auto">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
