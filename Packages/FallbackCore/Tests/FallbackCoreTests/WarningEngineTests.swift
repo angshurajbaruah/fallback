@@ -351,10 +351,12 @@ struct WarningEngineTests {
     }
 
     @Test func unknown_staysInTheLedgerWhenAWarningFiresButIsLedgerOnly() {
-        var value = unknown("resume_v5.pdf")
-        value.pastSends = [past("resume_v5.pdf", to: "window:com.google.Chrome:upload", file: 3)]
-        let result = WarningEngine.evaluate(value) // W2 fires, Ledger-only in Balanced
-        #expect(result.fired.map(\.rule) == [.w2, .unknownDestination])
+        // The softer check fires but is Ledger only (the other version changed weeks ago).
+        var value = unknown("plan a.pdf")
+        value.editedAt = date(30); value.versionNumber = 1
+        value.family = [FamilyFile(id: 2, name: "plan b.pdf", editedAt: date(20), relationToPicked: .unclear)]
+        let result = WarningEngine.evaluate(value)
+        #expect(result.fired.map(\.rule) == [.softer, .unknownDestination])
         #expect(result.card == nil)
     }
 
@@ -555,6 +557,97 @@ struct WarningStoreTests {
         let input = try #require(try store.warningInput(forSend: sendID))
         #expect(input.knownOrganisations["WhatsApp"] == nil && input.knownOrganisations["Gmail"] == nil)
         #expect(!WarningEngine.evaluate(input).fired.contains { $0.rule == .w4 })
+    }
+
+    // MARK: PRD 8.5: companies and people are recipients, platforms are neither
+
+    /// A small Resume family on disk: resume_v3.pdf, then resume_v5.pdf two weeks later.
+    func resumeStore() throws -> Store {
+        let store = try Store.inMemory()
+        let start = Date(timeIntervalSinceNow: -20 * 86_400)
+        for (name, days, text) in [("resume_v3.pdf", 0.0, Fixtures.resume), ("resume_v5.pdf", 13.0, Fixtures.resumeEdited)] {
+            let date = start + days * 86_400
+            _ = try store.upsert(IndexedFile(path: "/t/\(name)", name: name, facts: FileFacts(sha256: name, sizeBytes: 2000, modifiedAt: date),
+                                             createdAt: date, textSignature: TextSignature.make(text)), inWatchedFolder: true)
+        }
+        try store.apply(FamilyEngine.build(files: store.evidence()))
+        return store
+    }
+
+    func send(_ name: String, sha: String? = nil, to destination: Destination, url: String? = "https://mail.google.com/mail/u/0/",
+              in store: Store) throws -> WarningResult {
+        let id = try store.record(NewSend(path: "/t/\(name)", fileName: name, appBundleID: "com.google.Chrome", appName: "Chrome",
+                                          url: url, pageTitle: "Inbox - Gmail", method: .axPanel),
+                                  destination: destination, facts: FileFacts(sha256: sha ?? name))
+        try store.apply(FamilyEngine.build(files: store.evidence()))
+        return WarningEngine.evaluate(try #require(try store.warningInput(forSend: id)))
+    }
+
+    func person(_ address: String) -> Destination { Destination(key: "email-person:\(address)", label: address, source: .rule) }
+
+    /// The bug: a resume to one person on 23 Nov made a different resume to a different person say
+    /// "Gmail has an earlier version". Two people are two recipients.
+    @Test func twoDifferentGmailPeople_sameFamily_silent() throws {
+        let store = try resumeStore()
+        _ = try send("resume_v3.pdf", to: person("meera@gmail.com"), in: store)
+        let result = try send("resume_v5.pdf", to: person("rohit@gmail.com"), in: store)
+        #expect(!result.fired.contains { [.w2, .w3, .w4].contains($0.rule) })
+    }
+
+    @Test func sameAddressTwice_editedFile_w3Fires() throws {
+        let store = try resumeStore()
+        _ = try send("resume_v5.pdf", to: person("meera@gmail.com"), in: store)
+        let result = try send("resume_v5.pdf", sha: "edited", to: person("meera@gmail.com"), in: store)
+        #expect(result.fired.contains { $0.rule == .w3 })
+        #expect(!result.fired.contains { $0.rule == .w2 })
+    }
+
+    @Test func sameAddressTwice_sameFile_w2Fires() throws {
+        let store = try resumeStore()
+        _ = try send("resume_v5.pdf", to: person("meera@gmail.com"), in: store)
+        #expect(try send("resume_v5.pdf", to: person("meera@gmail.com"), in: store).fired.contains { $0.rule == .w2 })
+    }
+
+    @Test func aPersonIsNotAnOrganisation_w4Quiet() throws {
+        let store = try resumeStore()
+        _ = try send("notes.pdf", to: Destination(key: "greenhouse:zamp", label: "Zamp", source: .rule), url: "https://boards.greenhouse.io/zamp", in: store)
+        let id = try store.record(NewSend(path: "/t/Cover_Letter_Zamp.pdf", fileName: "Cover_Letter_Zamp.pdf", appBundleID: "com.google.Chrome",
+                                          appName: "Chrome", url: "https://mail.google.com/", pageTitle: "Gmail", method: .axPanel),
+                                  destination: person("meera@gmail.com"), facts: FileFacts(sha256: "z"))
+        let input = try #require(try store.warningInput(forSend: id))
+        #expect(input.destinationKind == .person && !input.destinationIdentified)
+        #expect(!WarningEngine.evaluate(input).fired.contains { $0.rule == .w4 })
+    }
+
+    @Test func companyAddress_w4StillWorks() throws {
+        let store = try resumeStore()
+        _ = try send("notes.pdf", to: Destination(key: "greenhouse:zamp", label: "Zamp", source: .rule), url: "https://boards.greenhouse.io/zamp", in: store)
+        let result = try send("Cover_Letter_Zamp.pdf", to: Destination(key: "email:palmonas.com", label: "Palmonas", source: .rule), in: store)
+        #expect(result.card?.rule == .w4 && result.card?.token == "Zamp")
+    }
+
+    @Test func tailoredResumeIntoAGoogleForm_silent() throws {
+        let store = try resumeStore()
+        _ = try send("notes.pdf", to: Destination(key: "greenhouse:zinier", label: "Zinier", source: .rule), url: "https://boards.greenhouse.io/zinier", in: store)
+        let form = Destination(key: "google-forms", label: "Google Forms", source: .rule)
+        let id = try store.record(NewSend(path: "/t/Anshuraj_Baruah_Zinier_Resume.pdf", fileName: "Anshuraj_Baruah_Zinier_Resume.pdf",
+                                          appBundleID: "com.google.Chrome", appName: "Chrome",
+                                          url: "https://docs.google.com/forms/d/e/abc/viewform", pageTitle: "We are hiring PMs!", method: .axPanel),
+                                  destination: form, facts: FileFacts(sha256: "zinier"))
+        let input = try #require(try store.warningInput(forSend: id))
+        #expect(input.destinationKind == .platform && !input.destinationIdentified)
+        #expect(WarningEngine.evaluate(input).fired.isEmpty)
+    }
+
+    @Test func platformsAndPeopleNeverBecomeKnownCompanies() throws {
+        let store = try resumeStore()
+        _ = try send("a.pdf", to: Destination(key: "google-forms", label: "Google Forms", source: .rule), in: store)
+        _ = try send("b.pdf", to: person("meera@gmail.com"), in: store)
+        let id = try store.record(NewSend(path: "/t/c.pdf", fileName: "c.pdf", appBundleID: "com.google.Chrome", appName: "Chrome",
+                                          url: "https://careers.lyzr.ai/1", pageTitle: "Apply", method: .axPanel),
+                                  destination: Destination(key: "domain:lyzr.ai", label: "lyzr.ai", source: .fallback), facts: FileFacts(sha256: "c"))
+        let known = try #require(try store.warningInput(forSend: id)).knownOrganisations
+        #expect(known["Google Forms"] == nil && known["meera@gmail.com"] == nil && known["lyzr.ai"] != nil)
     }
 
     @Test func mailIsNotAnIdentifiedRecipient() throws {

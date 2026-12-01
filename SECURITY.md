@@ -25,6 +25,10 @@ Everything is in one database on your Mac:
 It holds:
 
 - **Sends:** the file's name and path, which app it went through, the page address and title (for browsers) or window title, the destination's name, and the time.
+- **Email recipients:** when you attach a file to an email, Fallback reads the To field (only that field, never the subject or message).
+  - **Company address** (careers@palmonas.com): only the company's domain is kept, as the destination "Palmonas".
+  - **Personal address** (gmail.com, icloud.com and similar): the full address is kept as the destination, so sends to different people stay separate. It's shown in the Ledger.
+  - Like everything else here, recipient addresses stay in this database on your Mac and are removed by **Delete All…**.
 - **Files in your chosen folders:** name, path, size, dates, and the title, author and creation date stored inside a PDF or document.
 - **Fingerprints:**
   - **Exact copies:** a SHA-256 checksum.

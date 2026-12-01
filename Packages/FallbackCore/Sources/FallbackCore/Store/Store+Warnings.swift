@@ -3,7 +3,6 @@ import GRDB
 
 extension Store {
     /// Destinations that are a service, not a recipient: W4 can't know who the file is going to.
-    static let serviceDestinations: Set<String> = ["gmail", "outlook", "whatsapp-web"]
 
     /// Everything the WarningEngine needs to judge one recorded send.
     public func warningInput(forSend sendID: Int64, now: Date = Date()) throws -> WarningInput? {
@@ -54,10 +53,8 @@ extension Store {
             // PRD 8.4 step 1: every destination label, plus names the user added.
             var known: [String: Int64] = [:]
             // Not apps and services (Gmail, WhatsApp, Mail) or unlabelled windows: they aren't who a file is for.
-            for row in try Row.fetchAll(db, sql: """
-                SELECT label, id FROM destinations
-                WHERE key NOT LIKE 'app:%' AND key NOT LIKE 'window:%' AND key NOT IN ('gmail', 'outlook', 'whatsapp-web')
-                """) { known[row[0]] = row[1] }
+            for row in try Row.fetchAll(db, sql: "SELECT label, id, key FROM destinations")
+            where DestinationResolver.kind(key: row[2]) == .company { known[row[0]] = row[1] }
             let extra = try String.fetchOne(db, sql: "SELECT value FROM settings WHERE key = 'known_organisations'") ?? ""
             for name in extra.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
                 known[name] = known[name] ?? 0
@@ -75,8 +72,9 @@ extension Store {
             let host = url.flatMap { URL(string: $0)?.host() } ?? ""
             let disabled = (try String.fetchOne(db, sql: "SELECT value FROM settings WHERE key = 'rules_off'") ?? "")
                 .split(separator: ",").compactMap { WarningRule(rawValue: String($0)) }
-            let identified = !Self.serviceDestinations.contains(key) && !key.hasPrefix("app:") && !DestinationResolver.isUnknown(key: key)
-                && (send[6] as String) != Confidence.low.rawValue
+            var kind = DestinationResolver.kind(key: key)
+            if kind == .company, (send[6] as String) == Confidence.low.rawValue { kind = .unknown }
+            let identified = kind == .company
 
             return WarningInput(sendID: sendID, fileID: fileID, fileName: send[2], sha256: send[3],
                                 editedAt: send[13] ?? send[14], familyID: familyID, versionNumber: send[16],
@@ -88,7 +86,7 @@ extension Store {
                                 askForLabel: DestinationResolver.isUnknown(key: key) && (send[11] as String) != "user" && !(send[12] as Bool),
                                 disabledRules: Set(disabled),
                                 ownNames: Set(NSFullUserName().lowercased().split { !$0.isLetter }.map(String.init)),
-                                notOrganisations: Set(notOrganisations))
+                                notOrganisations: Set(notOrganisations), destinationKind: kind)
         }
     }
 

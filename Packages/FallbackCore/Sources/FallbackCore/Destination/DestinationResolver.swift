@@ -68,17 +68,50 @@ public struct DestinationResolver: Sendable {
         return Destination(key: "app:\(appBundleID)", label: appName, source: .fallback)
     }
 
-    /// PRD 16.4 P-1 (extends FR-8): an email's To recipients become the destination when they're all at
-    /// one company: careers@palmonas.com → Palmonas. nil (keep today's behaviour) for a personal address
-    /// (gmail.com…), recipients at different companies, or nothing readable. Only the domain is kept.
+    /// PRD 16.4 P-1 (extends FR-8): an email's To recipients become the destination.
+    /// - All at one company: the company (careers@palmonas.com → Palmonas, key `email:palmonas.com`).
+    /// - All personal addresses (gmail.com…): the people themselves, key `email-person:<address>`, labelled with
+    ///   the address, so W2 and W3 compare per person instead of lumping everyone into "Gmail".
+    /// - Mixed, several companies, or nothing readable: nil (today's behaviour).
     public func resolve(recipients: [String]) -> Destination? {
-        let domains = Set(recipients.compactMap { address -> String? in
-            let parts = address.lowercased().trimmingCharacters(in: .whitespaces).split(separator: "@")
+        let addresses = Array(Set(recipients.compactMap { address -> String? in
+            let clean = address.lowercased().trimmingCharacters(in: .whitespaces)
+            let parts = clean.split(separator: "@")
             guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."), !parts[1].hasSuffix(".") else { return nil }
-            return mainDomain(String(parts[1]))
-        })
-        guard domains.count == 1, let main = domains.first, !(rules.personalMailDomains ?? []).contains(main) else { return nil }
+            return clean
+        })).sorted()
+        guard !addresses.isEmpty else { return nil }
+        let domains = Set(addresses.map { mainDomain(String($0.split(separator: "@")[1])) })
+        let personal = Set(rules.personalMailDomains ?? [])
+        if domains.isSubset(of: personal) {
+            let people = addresses.joined(separator: ", ")
+            return Destination(key: "email-person:\(people)", label: people, source: .rule)
+        }
+        guard domains.count == 1, let main = domains.first else { return nil }
         return Destination(key: "email:\(main)", label: Self.titleCased(String(main.split(separator: ".")[0])), source: .rule)
+    }
+
+    /// Who a destination is (PRD 8.5). A destination is a recipient only when Fallback can name who receives
+    /// the file: a company or a person. A platform (a form, a file-sharing site, LinkedIn's feed) is neither.
+    public enum Kind: Sendable, Equatable {
+        /// A company: a careers site, a company website, a company email domain, a Slack channel.
+        case company
+        /// A person: personal email addresses.
+        case person
+        /// A platform that passes the file on to someone Fallback can't name.
+        case platform
+        /// Fallback can't tell: Gmail without a readable To field, a chat app, an unrecognised page.
+        case unknown
+    }
+
+    public static let platformKeys: Set<String> = ["google-forms", "google-drive", "dropbox", "wetransfer", "typeform", "linkedin"]
+    static let serviceKeys: Set<String> = ["gmail", "outlook", "whatsapp-web"]
+
+    public static func kind(key: String) -> Kind {
+        if key.hasPrefix("email-person:") { return .person }
+        if platformKeys.contains(key) { return .platform }
+        if serviceKeys.contains(key) || key.hasPrefix("app:") || isUnknown(key: key) { return .unknown }
+        return .company
     }
 
     /// A window's title without the browser's name and profile: "Upload - Google Chrome – Anshu" → "Upload".

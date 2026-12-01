@@ -120,9 +120,56 @@ struct DestinationResolverTests {
         #expect(resolver.resolve(recipients: ["a@acme.com", "B@Mail.Acme.com"])?.label == "Acme")
     }
 
+    /// A personal address is a person: keyed on the full address, labelled with it, never an organisation.
     @Test(arguments: ["friend@gmail.com", "me@icloud.com", "x@yahoo.co.in", "p@proton.me"])
-    func personalAddressesStayUnidentified(address: String) {
-        #expect(resolver.resolve(recipients: [address]) == nil)
+    func personalAddressIsThePerson(address: String) {
+        let found = resolver.resolve(recipients: [address.uppercased()])
+        #expect(found == Destination(key: "email-person:\(address)", label: address, source: .rule))
+        #expect(DestinationResolver.kind(key: found!.key) == .person)
+    }
+
+    @Test func severalPeopleAreOneSortedDestination() {
+        #expect(resolver.resolve(recipients: ["rohit@gmail.com", "meera@icloud.com"])?.key == "email-person:meera@icloud.com, rohit@gmail.com")
+    }
+
+    @Test func companyAddressIsTheCompany() {
+        let found = resolver.resolve(recipients: ["careers@palmonas.com"])!
+        #expect(found.key == "email:palmonas.com" && DestinationResolver.kind(key: found.key) == .company)
+    }
+
+    // MARK: Platforms are neither a company nor a person (PRD 8.5)
+
+    @Test(arguments: [
+        ("https://docs.google.com/forms/d/e/1FAIpQLSdn/viewform", "google-forms"),
+        ("https://forms.gle/abc123", "google-forms"),
+        ("https://drive.google.com/drive/my-drive", "google-drive"),
+        ("https://www.dropbox.com/request/abc", "dropbox"),
+        ("https://wetransfer.com/", "wetransfer"),
+        ("https://acme.typeform.com/to/xyz", "typeform"),
+        ("https://www.linkedin.com/sharing/compose", "linkedin"),
+        ("https://www.linkedin.com/feed/", "linkedin"),
+    ])
+    func platforms(url: String, key: String) {
+        let found = web(url, title: "Anything")
+        #expect(found.key == key)
+        #expect(DestinationResolver.kind(key: found.key) == .platform)
+    }
+
+    @Test func linkedInJobsStillResolveToTheCompany() {
+        let found = web("https://www.linkedin.com/jobs/view/4012345", title: "Product Manager | Razorpay | LinkedIn")
+        #expect(DestinationResolver.kind(key: found.key) == .company)
+    }
+
+    @Test func otherGoogleDocsAreNotForms() {
+        #expect(web("https://docs.google.com/document/d/abc/edit").key == "domain:google.com")
+    }
+
+    @Test func kinds() {
+        #expect(DestinationResolver.kind(key: "gmail") == .unknown)
+        #expect(DestinationResolver.kind(key: "app:com.apple.mail") == .unknown)
+        #expect(DestinationResolver.kind(key: "window:com.google.Chrome:upload") == .unknown)
+        #expect(DestinationResolver.kind(key: "lever:northwind") == .company)
+        #expect(DestinationResolver.kind(key: "slack:workspace/#hiring") == .company)
     }
 
     @Test func recipientsAtDifferentCompaniesNeverGuess() {

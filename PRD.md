@@ -401,7 +401,7 @@ A file whose pairwise links call it a sibling variant is a variant in the family
 1. **Known organisations** = every destination label in the ledger (Razorpay, Acme), plus any names the user adds in Settings.
 2. Split the file name into words (also splitting CamelCase like AcmeProposal). Ignore words under 3 letters and common words (resume, cv, final, draft, proposal, invoice, deck, the, for).
 3. If a word matches a known organisation, and that organisation is **not** part of the current destination (its label, domain or page title), W4 fires.
-4. If the destination couldn't be identified (Gmail without a readable recipient, a chat app, an unrecognised page, Low confidence), W4 still fires, but never claims the destination is wrong: "This file mentions {token}. Fallback can't tell where it's going, so check it's for {token}." It stays quiet if the page title names that company. Ledger only in Quiet. *(Changed 22 Nov 2026. It used to stay silent, which missed exactly the wrong-file case Fallback exists for.)*
+4. If the destination is a person or a platform (8.5), W4 doesn't fire. If it couldn't be identified (Gmail without a readable recipient, a chat app, an unrecognised page, Low confidence), W4 still fires, but never claims the destination is wrong: "This file mentions {token}. Fallback can't tell where it's going, so check it's for {token}." It stays quiet if the page title names that company. Ledger only in Quiet. *(Changed 22 Nov 2026. It used to stay silent, which missed exactly the wrong-file case Fallback exists for.)*
    - **Run-together names** count whole and in parts: HumynLabs matches a company stored as humynlabs.ai. *(Bug fixed 22 Nov 2026: Anshuraj\_Baruah\_HumynLabs\_Resume.pdf to lyzr.ai showed nothing.)*
    - **Apps and services** (Gmail, Outlook, WhatsApp Web, Mail, Slack as an app, unlabelled windows) are never known organisations.
 
@@ -412,6 +412,19 @@ A file whose pairwise links call it a sibling variant is a variant in the family
    - a common word, or one the user marked "Not a company name".
 
    With an unknown destination it asks to check instead (step 4). Card in Strict and Balanced, Ledger only in Quiet. See 16.4 for details and the false-alarm cases.
+
+### 8.5 Recipients, people and platforms
+
+A destination is a **recipient** only when Fallback can name who receives the file. A **company** and a **person** are both recipients. A **platform** is neither: it passes the file on to someone Fallback can't name.
+
+| Kind | Examples | W2 / W3 (same place before) | W4 / P-2 (wrong company) |
+| --- | --- | --- | --- |
+| **Company** | Careers pages (Lever, Greenhouse, Workday, LinkedIn /jobs with a company), company websites, a company email domain (careers@palmonas.com), a Slack channel | Yes, per company | Yes |
+| **Person** | Personal email addresses (gmail.com, icloud.com…), keyed on the full address | Yes, per person | No: a person isn't an organisation |
+| **Platform** | Google Forms, Google Drive, Dropbox, WeTransfer, Typeform, LinkedIn outside /jobs | No | No |
+| **Unknown** | Gmail or Outlook when the To field can't be read, Mail without a readable recipient, chat apps, an unrecognised page | No | Only "check it's for {token}" (8.4 step 4) |
+
+Only companies count as known organisations (8.4 step 1). *(Added 1 Dec 2026, after a resume sent to one person through Gmail made a different resume to a different person say "Gmail has an earlier version": every personal address had collapsed into the single destination "Gmail".)*
 
 ## 9. How it works on macOS: architecture and detection
 
@@ -921,7 +934,7 @@ Written up after a real test on 19 Nov 2026: Anshuraj_Baruah_Cover_Letter_Zamp.p
 - **How it reads, in Mail:** the To field is the text field labelled "To:" by a separate label; the addresses sit inside it.
 - **How it reads, in Gmail:** Gmail folds the To field into a line of text once you leave it, so Fallback reads addresses above the Subject field in the same compose window. It never reads past Subject, and skips the account's own address.
 - **What's never read:** message lists (an inbox) are never searched.
-- **What's kept:** only the company domain is kept, as a destination keyed `email:{domain}`. The addresses themselves are never stored.
+- **What's kept:** for a company address, only the domain, as a destination keyed `email:{domain}`. For personal addresses (gmail.com, icloud.com…), the full address, keyed `email-person:{address}` and labelled with it, so W2 and W3 compare per person (changed 1 Dec 2026; see 8.5). Stored locally like every other destination; SECURITY.md says so.
 - **When it can't read the field,** or the To field shows a contact name without an address, the destination stays as before ("Gmail", "Mail").
 - **Not covered:** WhatsApp Web, which has phone numbers or contact names, not company domains.
 

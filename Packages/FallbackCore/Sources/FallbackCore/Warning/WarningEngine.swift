@@ -101,6 +101,8 @@ public struct WarningInput: Sendable {
     /// False when Fallback couldn't tell who the file is going to (a mail service, a chat app,
     /// a destination it couldn't name): W4 never guesses (PRD 8.4 step 4).
     public var destinationIdentified: Bool
+    /// Company, person, platform or unknown (PRD 8.5). `destinationIdentified` is true only for a company.
+    public var destinationKind: DestinationResolver.Kind
 
     public var pastSends: [PastSend]
     /// Destination labels in the ledger plus names the user added (PRD 8.4 step 1), with their destination ids.
@@ -125,7 +127,8 @@ public struct WarningInput: Sendable {
                 destinationIdentified: Bool, pastSends: [PastSend], knownOrganisations: [String: Int64],
                 sensitivity: Sensitivity = .balanced, familyMuted: Bool = false, destinationMuted: Bool = false,
                 recentCards: [ShownCard] = [], now: Date = Date(), askForLabel: Bool = false, disabledRules: Set<WarningRule> = [],
-                ownNames: Set<String> = [], notOrganisations: Set<String> = []) {
+                ownNames: Set<String> = [], notOrganisations: Set<String> = [], destinationKind: DestinationResolver.Kind? = nil) {
+        self.destinationKind = destinationKind ?? (destinationIdentified ? .company : .unknown)
         self.sendID = sendID; self.fileID = fileID; self.fileName = fileName; self.sha256 = sha256; self.editedAt = editedAt
         self.familyID = familyID; self.versionNumber = versionNumber; self.isVariant = isVariant; self.exportOfID = exportOfID
         self.family = family; self.destinationID = destinationID; self.destinationKey = destinationKey
@@ -328,8 +331,12 @@ public enum WarningEngine {
 
     // MARK: W2 Already sent
 
+    /// W2 and W3 compare sends to the same recipient. "Gmail" or a Google Form isn't one: two different people
+    /// reached through Gmail are two different places.
+    static func isRecipient(_ input: WarningInput) -> Bool { input.destinationKind == .company || input.destinationKind == .person }
+
     static func alreadySent(_ input: WarningInput) -> Warning? {
-        guard let sha = input.sha256 else { return nil }
+        guard let sha = input.sha256, isRecipient(input) else { return nil }
         let previous = input.pastSends
             .filter { $0.sendID != input.sendID && $0.sha256 == sha && $0.destinationKey == input.destinationKey }
             .filter { input.now.timeIntervalSince($0.sentAt) <= alreadySentWindow }
@@ -340,7 +347,7 @@ public enum WarningEngine {
     // MARK: W3 Changed since last send
 
     static func changedSinceLastSend(_ input: WarningInput) -> Warning? {
-        guard let family = input.familyID else { return nil }
+        guard let family = input.familyID, isRecipient(input) else { return nil }
         let previous = input.pastSends
             .filter { $0.sendID != input.sendID && $0.familyID == family && $0.destinationKey == input.destinationKey }
             // Different contents only. Not "a different file": a file keeps its row across edits and renames
@@ -355,6 +362,9 @@ public enum WarningEngine {
     // MARK: W4 Name mismatch (PRD 8.4)
 
     static func nameMismatch(_ input: WarningInput) -> Warning? {
+        // A person isn't an organisation, and a platform (a form, Drive) passes the file on to someone Fallback
+        // can't name: neither says anything about which company a file should go to.
+        guard input.destinationKind == .company || input.destinationKind == .unknown else { return nil }
         let known = Dictionary(input.knownOrganisations.compactMap { name, id in organisationKey(name).map { ($0, (name, id)) } },
                                uniquingKeysWith: { first, _ in first })
         let here = input.destinationText.lowercased() + " " + input.destinationLabel.lowercased()
